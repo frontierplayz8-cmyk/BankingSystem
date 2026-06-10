@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ledger Dashboard - Premium Financial Ledger</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+
+    <!-- Notification Toasts -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- App Wrapper -->
+    <div class="app-container">
+        <!-- Navigation Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">✦</span>
+                <span class="logo-text">Backend<span class="logo-highlight">Ledger</span></span>
+            </div>
+            <div id="user-profile-nav" class="user-nav hidden">
+                <div class="user-avatar" id="nav-avatar">U</div>
+                <div class="user-info-text">
+                    <span class="user-name" id="nav-user-name">Loading...</span>
+                </div>
+                <button id="logout-btn" class="btn btn-secondary btn-nav">
+                    <span>Logout</span>
+                    <svg class="logout-icon" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M16 17v-3H9v-4h7V7l5 5-5 5M14 2a2 2 0 0 1 2 2v2h-2V4H4v16h10v-2h2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10Z"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="content-area">
+            <!-- Auth Panel (Shown by default when not logged in) -->
+            <section id="auth-section" class="auth-section card">
+                <div class="auth-tabs">
+                    <button id="tab-login" class="auth-tab active">Log In</button>
+                    <button id="tab-register" class="auth-tab">Sign Up</button>
+                </div>
+
+                <div class="auth-forms">
+                    <!-- Login Form -->
+                    <form id="login-form" class="auth-form">
+                        <h2>Welcome back</h2>
+                        <p class="subtitle">Access your premium double-entry ledger console.</p>
+                        
+                        <div class="form-group">
+                            <label for="login-email">Email Address</label>
+                            <input type="email" id="login-email" required placeholder="name@domain.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="login-password">Password</label>
+                            <input type="password" id="login-password" required placeholder="••••••••">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-full">Sign In</button>
+                    </form>
+
+                    <!-- Registration Form -->
+                    <form id="register-form" class="auth-form hidden">
+                        <h2>Create account</h2>
+                        <p class="subtitle">Join our state-of-the-art transaction platform.</p>
+                        
+                        <div class="form-group">
+                            <label for="reg-name">Full Name</label>
+                            <input type="text" id="reg-name" required placeholder="John Doe">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reg-email">Email Address</label>
+                            <input type="email" id="reg-email" required placeholder="name@domain.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reg-password">Password (min 8 chars)</label>
+                            <input type="password" id="reg-password" required minlength="8" placeholder="••••••••">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-full">Register Account</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Dashboard Panel (Shown when logged in) -->
+            <section id="dashboard-section" class="dashboard-section hidden">
+                <div class="dashboard-grid">
+                    
+                    <!-- Balance & Account Details Card -->
+                    <div class="card balance-card">
+                        <div class="balance-meta">
+                            <span class="card-label">AVAILABLE BALANCE</span>
+                            <button id="refresh-balance-btn" class="btn-icon" title="Refresh balance">
+                                <svg class="refresh-icon" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35Z"/></svg>
+                            </button>
+                        </div>
+                        <div class="balance-display">
+                            <span class="currency">PKR</span>
+                            <span id="balance-amount" class="amount">0.00</span>
+                        </div>
+                        <div class="account-details">
+                            <div class="detail-row">
+                                <span class="detail-label">Account ID</span>
+                                <span class="detail-value mono" id="account-id">Not created</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Status</span>
+                                <span class="detail-value status-badge" id="account-status">-</span>
+                            </div>
+                        </div>
+                        <div id="no-account-action" class="no-account-action hidden">
+                            <p class="warning-text">You don't have an active account yet.</p>
+                            <button id="create-account-btn" class="btn btn-primary btn-sm">Create Account</button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Frontier Transaction Action Card -->
+                    <div class="card action-card frontier-card">
+                        <div class="card-badge">PROMO</div>
+                        <h2>Frontier Fund Transfer</h2>
+                        <p>Perform an automated transfer of exactly <strong>1 Crore (10,000,000) PKR</strong> to the Frontier Playz corporate bank account.</p>
+                        <div class="action-footer">
+                            <button id="send-frontier-btn" class="btn btn-frontier w-full">
+                                <span class="sparkle">✦</span> Send 1 Crore to Frontier Playz
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- General Transfer Card -->
+                    <div class="card form-card">
+                        <h2>Transfer Funds</h2>
+                        <p class="subtitle">Securely transfer PKR ledger assets between accounts.</p>
+                        
+                        <form id="transfer-form">
+                            <div class="form-group">
+                                <label for="tx-to-account">Receiver Account ID</label>
+                                <input type="text" id="tx-to-account" required placeholder="6a28d1e4f86d...">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="tx-amount">Amount (PKR)</label>
+                                <input type="number" id="tx-amount" min="1" required placeholder="5000">
+                            </div>
+
+                            <div class="form-group">
+                                <div class="label-with-action">
+                                    <label for="tx-idempotency">Idempotency Key</label>
+                                    <button type="button" id="gen-idempotency-btn" class="btn-link">Generate</button>
+                                </div>
+                                <input type="text" id="tx-idempotency" required placeholder="UUID / unique transaction key">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-full">Execute Transfer</button>
+                        </form>
+                    </div>
+
+                    <!-- Balance Checker Widget -->
+                    <div class="card form-card query-card">
+                        <h2>Balance Lookup</h2>
+                        <p class="subtitle">Query system-wide account balances by user email.</p>
+                        
+                        <form id="balance-lookup-form">
+                            <div class="form-group">
+                                <label for="lookup-email">User Email Address</label>
+                                <input type="email" id="lookup-email" required placeholder="frontierplayz8@gmail.com">
+                            </div>
+                            <button type="submit" class="btn btn-secondary w-full">Fetch Balance</button>
+                        </form>
+
+                        <div id="lookup-result" class="lookup-result hidden">
+                            <div class="divider"></div>
+                            <div class="lookup-row">
+                                <span class="lookup-label">Account Owner:</span>
+                                <span class="lookup-value" id="lookup-owner">-</span>
+                            </div>
+                            <div class="lookup-row">
+                                <span class="lookup-label">Balance:</span>
+                                <span class="lookup-value balance-value" id="lookup-amount">-</span>
+                            </div>
+                            <div class="lookup-row">
+                                <span class="lookup-label">Status:</span>
+                                <span class="lookup-value status-badge" id="lookup-status">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Script File -->
+    <script src="script.js"></script>
+</body>
+</html>
